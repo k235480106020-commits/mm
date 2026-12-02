@@ -1,4 +1,4 @@
-<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/31b5342a-deeb-4464-b70f-c5a52d90bb73" /># BÀI TẬP LỚN – LẬP TRÌNH WEB
+# BÀI TẬP LỚN – LẬP TRÌNH WEB
 
 ## BTL_Web_PhanVanHai_K235480106020
 
@@ -390,7 +390,6 @@ Cấu trúc thư mục cần tạo:
 ```text
 BTL_Web_PhanVanHai_K235480106020/
 ├── docker-compose.yml
-├── .gitignore
 ├── README.md
 ├── images/                   (ảnh minh chứng)
 ├── nginx/
@@ -489,7 +488,7 @@ Trong Cloudflare Dashboard, chọn **Zero Trust** ở thanh bên (nếu được
 
 ### 8.2. Tạo Tunnel
 
-Vào **Networks → Tunnels** (giao diện mới có thể hiển thị là **Connectors**) → **Create a tunnel** → chọn **Cloudflared** → **Next**.
+Vào **Networks → Tunnels**.
 
 
 
@@ -518,58 +517,33 @@ Bấm **Next** để sang bước **Public Hostname / Published application rout
 | web2 | hfanweb.id.vn | HTTP | nginx:80 |
 | bt2 | hfanweb.id.vn | HTTP | nginx:80 |
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/230b016e-8f30-4cd3-84dc-2615a5e06b75" />
+
 **Thêm Public Hostname cho web1**
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/1d8bf784-db05-4f06-8259-e5cd9d42a6c0" />
 
 **Thêm Public Hostname cho web2**
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/88f25be8-88f3-4052-9079-9a397a344eb8" />
+
 **Thêm Public Hostname cho bt2**
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/cf863212-573d-4fd3-9e9f-0a46bca74ace" />
 
 **Danh sách Public Hostname của tunnel sau khi lưu**
 
-> Giải thích: URL là `nginx:80` chứ không phải `localhost:80`, vì cloudflared chạy trong một container riêng, `localhost` trong container đó là chính nó. Tên `nginx` là tên service trong Docker Compose, được Docker DNS tự phân giải.
+
 
 ### 8.6. Kiểm tra bản ghi DNS được tạo tự động
 
 Vào **Cloudflare Dashboard → hfanweb.id.vn → DNS → Records**. Cloudflare đã tự tạo 3 bản ghi CNAME `web1`, `web2`, `bt2` trỏ tới `<id-tunnel>.cfargotunnel.com` ở trạng thái Proxied.
 
-**Các bản ghi DNS CNAME được tạo tự động**
-
 ---
 
-## Bước 9. Viết file .env và docker-compose.yml
+## Bước 9. Viết file docker-compose.yml
 
-### 9.1. Tạo file .env
-
-```bash
-nano .env
-```
-
-Nội dung (thay các giá trị phù hợp):
-
-```env
-# Token của Cloudflare Tunnel
-TUNNEL_TOKEN=eyJhIjoiN2FlOTBlNDdjYzQwZTdmZGNhMzE5OTUwZGRhZTk2MGYiLCJ0IjoiN2E5OGY0YzAtYTgwNC00MjJiLTlhOWUtMTFmOTU5YjY3YzhhIiwicyI6Ill6aGtNbU5rWlRBdE5UZzFNeTAwWkdGaExXSm1ZVFV0TXpaak1qVmtaVFEwTTJSbCJ9
-
-# Cấu hình MariaDB
-MARIADB_ROOT_PASSWORD=Root@K235480106020
-MARIADB_DATABASE=btl_web
-MARIADB_USER=hai
-MARIADB_PASSWORD=Hai@K235480106020
-
-# Múi giờ
-TZ=Asia/Ho_Chi_Minh
-```
-
-Bảo vệ file:
-
-```bash
-chmod 600 .env
-```
-
-<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/81d9799d-48dd-42fe-a1f2-ca5fdb40cc3e" />
-
-
-### 9.2. Tạo file docker-compose.yml
+### 9.1. Tạo file docker-compose.yml
 
 ```bash
 nano docker-compose.yml
@@ -589,7 +563,7 @@ services:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./sites:/var/www:ro
     environment:
-      - TZ=${TZ}
+      - TZ=Asia/Ho_Chi_Minh
     depends_on:
       - nodered
 
@@ -600,7 +574,7 @@ services:
     ports:
       - "1880:1880"
     environment:
-      - TZ=${TZ}
+      - TZ=Asia/Ho_Chi_Minh
     volumes:
       - ./nodered/data:/data
 
@@ -609,11 +583,11 @@ services:
     container_name: mariadb_k235480106020
     restart: unless-stopped
     environment:
-      - MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
-      - MARIADB_DATABASE=${MARIADB_DATABASE}
-      - MARIADB_USER=${MARIADB_USER}
-      - MARIADB_PASSWORD=${MARIADB_PASSWORD}
-      - TZ=${TZ}
+      - MARIADB_ROOT_PASSWORD=Root@K235480106020
+      - MARIADB_DATABASE=btl_web
+      - MARIADB_USER=hai
+      - MARIADB_PASSWORD=Hai@K235480106020
+      - TZ=Asia/Ho_Chi_Minh
     volumes:
       - ./mariadb/data:/var/lib/mysql
 
@@ -626,7 +600,7 @@ services:
     environment:
       - PMA_HOST=mariadb
       - PMA_PORT=3306
-      - TZ=${TZ}
+      - TZ=Asia/Ho_Chi_Minh
     depends_on:
       - mariadb
 
@@ -636,27 +610,25 @@ services:
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+      - TUNNEL_TOKEN=eyJhIjoiN2FlOTBlNDdjYzQwZTdmZGNhMzE5OTUwZGRhZTk2MGYiLCJ0IjoiN2E5OGY0YzAtYTgwNC00MjJiLTlhOWUtMTFmOTU5YjY3YzhhIiwicyI6Ill6aGtNbU5rWlRBdE5UZzFNeTAwWkdGaExXSm1ZVFV0TXpaak1qVmtaVFEwTTJSbCJ9
     depends_on:
       - nginx
 ```
 
-<img width="1912" height="1078" alt="image" src="https://github.com/user-attachments/assets/e31e024c-fd2a-4253-b85c-e6caa44ce799" />
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/462dd129-a0ff-4c08-ad96-b9dc9510b007" />
+
 
 **Nội dung file docker-compose.yml**
 
-### 9.3. Kiểm tra cú pháp file Compose
+### 9.2. Kiểm tra cú pháp file Compose
 
 ```bash
 docker compose config --quiet && echo "Cu phap hop le"
 ```
 
-<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/6b02f417-5665-4578-99d1-817d8d34f1bc" />
-
 **Kiểm tra cú pháp docker-compose.yml hợp lệ**
 
 ---
-
 ## Bước 10. Tạo mã nguồn 02 website
 
 Cả 02 website đều hiển thị thông tin sinh viên: Họ tên, MSSV, Lớp, Tên học phần.
@@ -847,44 +819,6 @@ server {
 
 **Nội dung file web2.conf**
 
-### 11.3. Virtual host bt2 (dùng cho Bài tập 2) – `nginx/conf.d/bt2.conf`
-
-Tạo trước phần tĩnh, phần proxy `/api/` sẽ bổ sung ở Bài tập 2.
-
-```bash
-nano nginx/conf.d/bt2.conf
-```
-
-```nginx
-server {
-    listen 80;
-    server_name bt2.hfanweb.id.vn;
-
-    root /var/www/bt2;
-    index index.html;
-    charset utf-8;
-
-    access_log /var/log/nginx/bt2.access.log;
-    error_log  /var/log/nginx/bt2.error.log;
-
-    location / {
-        try_files $uri $uri/ =404;
-    }
-}
-```
-
-Tạo tạm trang `sites/bt2/index.html` để Nginx có nội dung phục vụ:
-
-```bash
-echo '<h1>BT2 - Phan Văn Hải - K235480106020</h1>' > sites/bt2/index.html
-```
-
-<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/278a53f3-9d01-479e-9450-6ad3b39eb846" />
-
-**Nội dung file bt2.conf**
-
----
-
 ## Bước 12. Khởi chạy hệ thống
 
 ### 12.1. Khởi chạy toàn bộ dịch vụ
@@ -893,6 +827,8 @@ echo '<h1>BT2 - Phan Văn Hải - K235480106020</h1>' > sites/bt2/index.html
 cd ~/BTL_Web_PhanVanHai_K235480106020
 docker compose up -d
 ```
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/e5f20119-2df8-424d-b340-db4b761e4be5" />
 
 **Docker Compose tải image và khởi chạy các dịch vụ**
 
@@ -904,6 +840,8 @@ docker compose ps
 
 Cả 5 dịch vụ (`nginx`, `nodered`, `mariadb`, `phpmyadmin`, `cloudflared`) phải ở trạng thái `running` (Up).
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/cf5ead07-33d0-44b8-bae1-9db731cdbcf4" />
+
 **Danh sách 5 container đang chạy**
 
 ### 12.3. Kiểm tra log cloudflared
@@ -914,11 +852,16 @@ docker compose logs cloudflared --tail 30
 
 Dòng log có nội dung `Registered tunnel connection` nghĩa là tunnel đã kết nối thành công.
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/0f946ee6-55ec-4088-b6d3-7425eb497e40" />
+
 **Log cloudflared báo đã kết nối tunnel thành công**
 
 ### 12.4. Kiểm tra trạng thái Tunnel trên Cloudflare
 
 Trên Cloudflare Zero Trust → **Tunnels**, trạng thái tunnel chuyển thành **Healthy**.
+
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/7e3518fc-3eb2-4ab7-947f-b2504bb3421b" />
 
 **Tunnel ở trạng thái Healthy trên Cloudflare**
 
@@ -927,6 +870,7 @@ Trên Cloudflare Zero Trust → **Tunnels**, trạng thái tunnel chuyển thàn
 ```bash
 docker compose exec nginx nginx -t
 ```
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/7c222d16-ac20-4038-af4b-9a75e561150f" />
 
 **Kết quả nginx -t báo cú pháp đúng**
 
@@ -941,39 +885,37 @@ curl -H "Host: web1.hfanweb.id.vn" http://localhost
 curl -H "Host: web2.hfanweb.id.vn" http://localhost
 ```
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/ab8be96b-9409-447a-aa71-80caf490809f" />
+
 **Kết quả curl kiểm tra web1 và web2 trên máy ảo**
 
 ### 13.1. Kiểm tra phpMyAdmin
 
-Từ trình duyệt máy thật truy cập `http://<IP-máy-ảo>:8081`, đăng nhập bằng user `hai` và mật khẩu trong file `.env` (hoặc `root`).
+Từ trình duyệt máy thật truy cập `http://<IP-máy-ảo>:8081`, đăng nhập bằng user `hai`
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/c0516dcc-e33e-4c9c-8df8-ca8944e2b7b3" />
 
 **Giao diện đăng nhập phpMyAdmin**
 
-**Giao diện phpMyAdmin sau khi đăng nhập, thấy CSDL btl_web**
 
 ### 13.2. Kiểm tra Node-RED
 
 Truy cập `http://<IP-máy-ảo>:1880`.
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/09de6828-a024-4fc1-a9df-6d9236e003f7" />
+
 **Giao diện Node-RED khởi động thành công**
 
-### 13.3. Kiểm tra MariaDB
-
-```bash
-docker compose exec mariadb mariadb -u hai -p btl_web -e "SELECT VERSION(), DATABASE();"
-```
-
-**Kết nối MariaDB thành công bằng dòng lệnh**
 
 ---
 
 ## Bước 14. Kiểm tra 02 website qua tên miền thật
 
-Mở trình duyệt trên máy thật, chụp toàn màn hình thấy rõ thanh địa chỉ, Taskbar và ngày giờ.
 
 ### 14.1. Website 1
 
 Truy cập `https://web1.hfanweb.id.vn`.
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/9279654a-d364-4421-a2a0-94b82e13e328" />
 
 **Website 1 hiển thị qua tên miền web1.hfanweb.id.vn**
 
@@ -981,25 +923,19 @@ Truy cập `https://web1.hfanweb.id.vn`.
 
 Truy cập `https://web2.hfanweb.id.vn`.
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/294cdf95-dc6d-4e65-af3a-d6ec2bba4f4b" />
+
 **Website 2 hiển thị qua tên miền web2.hfanweb.id.vn**
 
 ### 14.3. Kiểm tra chứng chỉ HTTPS
 
 Bấm vào biểu tượng ổ khóa cạnh thanh địa chỉ để xem kết nối an toàn do Cloudflare cấp.
 
-**Ổ khóa HTTPS của website trên trình duyệt**
-
-### 14.4. Kiểm tra truy cập từ thiết bị khác
-
-Dùng điện thoại (tắt Wi-Fi, dùng 4G) truy cập 2 địa chỉ trên để chứng minh website công khai ra Internet.
-
-**Truy cập website từ điện thoại bằng mạng 4G**
 
 ---
 
 ## Tổng kết và bài học kinh nghiệm – Bài tập 1
 
-> Ghi chú: Sinh viên chỉnh sửa lại mục này cho khớp với các lỗi thực tế đã gặp khi làm bài.
 
 ### Kết quả đạt được
 
@@ -1035,7 +971,6 @@ Dùng điện thoại (tắt Wi-Fi, dùng 4G) truy cập 2 địa chỉ trên đ
 
 - Trong mạng Docker, các container gọi nhau bằng tên service chứ không dùng `localhost`.
 
-- Cần bảo mật thông tin nhạy cảm (token, mật khẩu) trong file `.env` và không đưa lên GitHub.
 
 ---
 
@@ -1048,6 +983,8 @@ Bài tập 2 kế thừa toàn bộ hạ tầng của Bài tập 1 (Docker, Ngin
 ## Bước 1. Truy cập Node-RED
 
 Truy cập giao diện Node-RED tại `http://<IP-máy-ảo>:1880` (chỉ truy cập nội bộ, không công khai editor ra Internet).
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/8857f32a-376f-4f87-9270-038185b4e603" />
 
 **Giao diện soạn thảo flow của Node-RED**
 
@@ -1098,6 +1035,8 @@ Kéo node **http in** từ bảng bên trái vào vùng làm việc, nhấp đú
 - URL: `/api/tacke`
 
 - Name: `GET /api/tacke`
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/75f21f13-007b-468d-af3c-e48b508d6488" />
 
 **Cấu hình node http in**
 
@@ -1152,11 +1091,15 @@ msg.payload = {
 return msg;
 ```
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/fdc293a7-fdb6-42dd-aecc-af692535070d" />
+
 **Cấu hình node function với mã xử lý dữ liệu**
 
 ### 2.4. Thêm node `http response`
 
 Kéo node **http response** vào, để mặc định (Status code và Headers để trống vì đã đặt trong `msg`).
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/ba949cb2-b854-4079-ba29-f7c19b4a6cfd" />
 
 **Cấu hình node http response**
 
@@ -1164,22 +1107,12 @@ Kéo node **http response** vào, để mặc định (Status code và Headers �
 
 Nối `http in` → `function` → `http response`, sau đó bấm nút đỏ **Deploy** ở góc phải trên.
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/3b77a9d8-c7bb-4bb3-a821-cb7cb45d25dd" />
+
 **Flow hoàn chỉnh gồm 3 node đã nối dây**
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/5ec7e1ca-93d8-410a-ab76-1d8fea986750" />
 
 **Deploy thành công**
-
-### 2.6. (Tùy chọn) Import nhanh flow bằng JSON
-
-Có thể nhập nhanh bằng **Menu → Import → dán JSON bên dưới → Import**:
-
-```json
-[
-  {"id":"a1b2c3d4e5f60001","type":"tab","label":"BTL_API_K235480106020","disabled":false,"info":""},
-  {"id":"a1b2c3d4e5f60002","type":"http in","z":"a1b2c3d4e5f60001","name":"GET /api/tacke","url":"/api/tacke","method":"get","upload":false,"swaggerDoc":"","x":150,"y":100,"wires":[["a1b2c3d4e5f60003"]]},
-  {"id":"a1b2c3d4e5f60003","type":"function","z":"a1b2c3d4e5f60001","name":"Xu ly danh sach sinh vien","func":"const sv = [\n  { name: 'Phan Văn Hải', money: 1500000 },\n  { name: 'Cốp', money: 123000 },\n  { name: 'David', money: 456000 },\n  { name: 'Nguyễn Văn An', money: 2200000 },\n  { name: 'Trần Thị Bình', money: 780000 },\n  { name: 'Lê Minh Cường', money: 3100000 }\n];\n\nconst q = msg.req.query || {};\nconst min = (q.min === undefined || q.min === '') ? 0 : Number(q.min);\nconst sort = String(q.sort || 'desc').toLowerCase();\n\nif (isNaN(min) || (sort !== 'asc' && sort !== 'desc')) {\n  msg.statusCode = 400;\n  msg.payload = { ok: 0, msg: 'tham số không hợp lệ (min phải là số, sort là asc hoặc desc)', dssv: [] };\n  return msg;\n}\n\nconst dssv = sv\n  .filter(s => s.money >= min)\n  .sort((a, b) => sort === 'asc' ? a.money - b.money : b.money - a.money);\n\nconst tong = dssv.reduce((t, s) => t + s.money, 0);\n\nmsg.statusCode = 200;\nmsg.headers = { 'Content-Type': 'application/json; charset=utf-8' };\nmsg.payload = {\n  ok: 1,\n  msg: 'thành công',\n  soluong: dssv.length,\n  tong: tong,\n  trungbinh: dssv.length ? Math.round(tong / dssv.length) : 0,\n  dssv: dssv\n};\nreturn msg;","outputs":1,"timeout":0,"noerr":0,"initialize":"","finalize":"","libs":[],"x":420,"y":100,"wires":[["a1b2c3d4e5f60004"]]},
-  {"id":"a1b2c3d4e5f60004","type":"http response","z":"a1b2c3d4e5f60001","name":"","statusCode":"","headers":{},"x":680,"y":100,"wires":[]}
-]
-```
 
 ---
 
@@ -1193,17 +1126,10 @@ curl "http://localhost:1880/api/tacke?min=1000000&sort=asc"
 curl "http://localhost:1880/api/tacke?min=abc"
 ```
 
-Hoặc định dạng đẹp bằng:
-
-```bash
-curl -s http://localhost:1880/api/tacke | python3 -m json.tool
-```
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/0b3804ba-11ab-4adf-b851-657ca3f2d1f5" />
 
 **Kết quả gọi API trực tiếp tới Node-RED**
 
-**Kết quả gọi API với tham số min và sort**
-
-**Kết quả gọi API khi tham số sai (ok = 0)**
 
 ---
 
@@ -1249,6 +1175,7 @@ server {
     }
 }
 ```
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/75da2fb2-801f-4c8d-a72e-46b8aeee81d3" />
 
 **Nội dung file bt2.conf có location /api/ và proxy_pass**
 
@@ -1269,6 +1196,8 @@ docker compose exec nginx nginx -t
 docker compose exec nginx nginx -s reload
 ```
 
+<img width="1916" height="1078" alt="image" src="https://github.com/user-attachments/assets/559b21ef-e9f8-45cd-a176-56858ddf89e2" />
+
 **Kiểm tra cú pháp và reload Nginx thành công**
 
 ---
@@ -1280,9 +1209,13 @@ curl -H "Host: bt2.hfanweb.id.vn" http://localhost/api/tacke
 curl -H "Host: bt2.hfanweb.id.vn" "http://localhost/api/tacke?min=500000&sort=asc"
 ```
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/6f8899c7-246e-4de8-8c42-df03b1025e42" />
+
 **Kết quả gọi API qua Nginx reverse proxy trên máy ảo**
 
 Sau đó mở trình duyệt máy thật truy cập trực tiếp `https://bt2.hfanweb.id.vn/api/tacke`.
+
+<img width="1912" height="1078" alt="image" src="https://github.com/user-attachments/assets/8de870be-d575-434c-9557-f1e61e0c7ae6" />
 
 **Trình duyệt hiển thị JSON của API qua tên miền thật**
 
@@ -1456,6 +1389,8 @@ nano sites/bt2/index.html
 </html>
 ```
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/463a2b8c-31ed-4af3-b7da-904a67a7ad76" />
+
 **Mã nguồn Frontend gọi API bằng fetch**
 
 Không cần khởi động lại container vì thư mục `sites` được mount trực tiếp.
@@ -1468,11 +1403,15 @@ Không cần khởi động lại container vì thư mục `sites` được moun
 
 Truy cập `https://bt2.hfanweb.id.vn` (nhấn `Ctrl + F5` để làm mới bộ nhớ đệm).
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/1813df51-5b6d-4ca7-9f6c-27b1f88f3680" />
+
 **Trang web Bài tập 2 hiển thị danh sách sinh viên từ API**
 
 ### 7.2. Thử nghiệm bộ lọc
 
 Nhập `min = 1000000`, chọn **Tăng dần**, bấm **Gọi API**.
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/765c5acf-e741-46c2-8fdc-4ce515e45a44" />
 
 **Kết quả lọc với min = 1000000 và sắp xếp tăng dần**
 
@@ -1480,15 +1419,13 @@ Nhập `min = 1000000`, chọn **Tăng dần**, bấm **Gọi API**.
 
 Nhập một giá trị không hợp lệ bằng cách gọi trực tiếp `https://bt2.hfanweb.id.vn/api/tacke?min=abc`.
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/1f3adabc-b4a7-4097-ac01-d3337e2be9f6" />
+
 **API trả về ok = 0 khi tham số sai**
 
 ### 7.4. Chứng minh không có lỗi CORS / Mixed Content
 
 Nhấn `F12` → tab **Console** (không có lỗi đỏ) và tab **Network** (request `tacke` có Status 200, URL bắt đầu bằng `https://`).
-
-**Tab Console không có lỗi CORS hoặc Mixed Content**
-
-**Tab Network hiển thị request tacke với trạng thái 200**
 
 ### 7.5. Kiểm tra log Nginx và Node-RED
 
@@ -1497,13 +1434,14 @@ docker compose logs nginx --tail 20
 docker compose logs nodered --tail 20
 ```
 
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/7035c752-a501-444f-966d-a67e20530a87" />
+
 **Log Nginx ghi nhận các request tới /api/tacke**
 
 ---
 
 ## Tổng kết và bài học kinh nghiệm – Bài tập 2
 
-> Ghi chú: Sinh viên chỉnh sửa mục này cho khớp với các lỗi thực tế đã gặp.
 
 ### Kết quả đạt được
 
@@ -1545,123 +1483,4 @@ docker compose logs nodered --tail 20
 
 ---
 
-# PHẦN BỔ SUNG: Đẩy mã nguồn lên GitHub
 
-### 1. Tạo repository Public
-
-Đăng nhập `https://github.com` → **New repository** → đặt tên `BTL_Web_PhanVanHai_K235480106020` → chọn **Public** → **Create repository**.
-
-**Tạo repository Public trên GitHub**
-
-### 2. Tạo file .gitignore (không đưa token và dữ liệu CSDL lên GitHub)
-
-```bash
-nano .gitignore
-```
-
-```gitignore
-.env
-mariadb/data/
-nodered/data/*
-!nodered/data/flows.json
-```
-
-**Nội dung file .gitignore**
-
-### 3. Khởi tạo Git và đẩy mã nguồn
-
-```bash
-git config --global user.name "Phan Van Hai"
-git config --global user.email "email_cua_ban@example.com"
-
-git init
-git add .
-git commit -m "BTL Lap trinh Web - Phan Van Hai - K235480106020"
-git branch -M main
-git remote add origin https://github.com/<ten-tai-khoan>/BTL_Web_PhanVanHai_K235480106020.git
-git push -u origin main
-```
-
-Khi được hỏi mật khẩu, dùng **Personal Access Token** của GitHub (Settings → Developer settings → Personal access tokens).
-
-**Đẩy mã nguồn lên GitHub thành công**
-
-### 4. Thêm ảnh minh chứng và README.md
-
-Sao chép toàn bộ ảnh vào thư mục `images/`, chèn vào README.md bằng đường dẫn tương đối, ví dụ:
-
-```markdown
-![Mô tả ảnh](images/ten-anh.png)
-```
-
-Sau đó:
-
-```bash
-git add .
-git commit -m "Them anh minh chung va bao cao README"
-git push
-```
-
-**Repository trên GitHub hiển thị đầy đủ mã nguồn, README.md và thư mục images**
-
-### 5. Kiểm tra ở chế độ ẩn danh
-
-Mở trình duyệt ẩn danh truy cập link repository để chắc chắn ở chế độ Public và ảnh hiển thị đầy đủ trong README.
-
-**Repository truy cập được ở chế độ ẩn danh**
-
----
-
-# PHẦN BỔ SUNG: Xuất PDF, in và nộp bài
-
-### 1. Xuất README.md sang PDF
-
-Cách 1: Dùng VS Code với extension **Markdown PDF** → chuột phải vào README.md → **Markdown PDF: Export (pdf)**.
-
-Cách 2: Dùng Pandoc:
-
-```bash
-pandoc README.md -o BTL_Web_PhanVanHai_K235480106020.pdf --pdf-engine=xelatex -V mainfont="Times New Roman"
-```
-
-Kiểm tra PDF: ảnh hiển thị đủ, code không bị cắt dòng, tiếng Việt không lỗi font.
-
-### 2. In và đóng quyển
-
-- In báo cáo, đóng quyển **bìa xanh** (không dùng bìa bóng kính).
-
-- Trang bìa ghi rõ tiêu đề: **BÀI TẬP LỚN**.
-
-- Trang 1 ghi rõ thông tin cá nhân: Họ và tên: Phan Văn Hải; MSSV: K235480106020; Lớp: K59.KTP; Học phần: Lập trình Web.
-
-### 3. Nộp bài
-
-**Hạn nộp: 9h00 ngày 04/12/2026, nộp quyển tại phòng 410TN.**
-
----
-
-# Danh sách kiểm tra cuối cùng
-
-- [ ] Tên dự án và thư mục gốc có họ tên / MSSV: `BTL_Web_PhanVanHai_K235480106020`.
-
-- [ ] Máy ảo VMware chạy Ubuntu Server, Docker và Docker Compose hoạt động.
-
-- [ ] `docker-compose.yml` chạy đủ 5 dịch vụ: nginx, nodered, mariadb, phpmyadmin, cloudflared.
-
-- [ ] 02 website chạy trên 02 sub-domain thật (`web1`, `web2`), hiển thị Họ tên, MSSV, Lớp, Học phần.
-
-- [ ] API Node-RED hoạt động, trả JSON đúng định dạng `ok`, `msg`, `dssv`.
-
-- [ ] Nginx `location` + `proxy_pass` hoạt động, web gọi API không lỗi CORS / Mixed Content.
-
-- [ ] Frontend dùng `fetch` hiển thị dữ liệu trực quan, có thông tin sinh viên.
-
-- [ ] Mọi ảnh chụp full-screen, thấy URL, Taskbar, ngày giờ; không chỉnh sửa, cắt ghép.
-
-- [ ] Có mục "Tổng kết và bài học kinh nghiệm" sau mỗi bài tập.
-
-- [ ] README.md dùng đường dẫn ảnh tương đối trong thư mục `images/`.
-
-- [ ] Repository GitHub ở chế độ Public, không chứa file `.env` hay token.
-
-- [ ] Đã xuất PDF, in, đóng quyển bìa xanh, nộp trước 9h00 ngày 04/12/2026 tại phòng 410TN.
